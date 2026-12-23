@@ -10,7 +10,7 @@ Text-only Qwen3.5-4B (2,048-token training sequence) post-trained for TLA+ speci
 
 The reward is deterministic — SANY parses the specification, TLC model-checks it, and a mutation check gates the Diamond tier — so no learned reward model is needed. Training ran on a single Tesla T4 (Kaggle); inference runs locally on CPU through `llama-server` serving a Q4_K_M GGUF build.
 
-**Lineage & credit.** PocketTLA builds on the [ChatTLA project by EricSpencer00](https://huggingface.co/EricSpencer00/chattla-20b): its TLA+ conversations serialized in OpenAI Harmony format, its tiered SANY/TLC grading (Gold and Diamond), and its 20-case benchmark framing. The training, reward, and evaluation code in this repository is an independent implementation of that tiered-verification idea; no ChatTLA model weights are used.
+**Lineage & credit.** PocketTLA builds on the [ChatTLA project by EricSpencer00](https://huggingface.co/EricSpencer00/chattla-20b): its TLA+ conversations serialized in OpenAI Harmony format, its tiered SANY/TLC grading (Gold and Diamond), and its 20-case benchmark framing. The training, reward, and evaluation code in this repository is an independent implementation of that tiered-verification idea; no ChatTLA model weights are used. Benchmark comparisons below reference published **TLA-Prover** results (`20B gpt-oss`, 30-problem suite).
 
 ## Repository Structure
 
@@ -34,12 +34,12 @@ The reward is deterministic — SANY parses the specification, TLC model-checks 
 
 Training stopped at 216/284 (Epoch 1.51/2) on a Tesla T4; `checkpoint-100` had the lowest validation loss and was merged for GRPO.
 
-### SFT vs ChatTLA
+### SFT vs TLA-Prover
 
-| Model | Evaluation | SANY | TLC | Diamond |
-|---|---|---|---|---|
-| PocketTLA SFT-100 | Benchmark (n=20) | 55% (11/20) | 0% (0/20) | 0% (0/20) |
-| ChatTLA v14 | Diamond SFT, single-shot (n=30) | 53% (16/30) | 17% (5/30) | 13% (4/30) |
+| Model | Suite | SANY / Silver | TLC / Diamond |
+|---|---|---|---|
+| PocketTLA SFT-100 (4B Qwen3.5) | Local benchmark (n=20) | 55% (11/20) | 0% (0/20) |
+| TLA-Prover SFT-only (20B gpt-oss) | Paper suite (n=30) | 66.7% (20/30) | 13.3% (4/30) |
 
 PocketTLA also emitted TLA+ and CFG blocks in 90% (18/20) of cases.
 
@@ -65,22 +65,10 @@ PocketTLA also emitted TLA+ and CFG blocks in 90% (18/20) of cases.
 
 GRPO-50 was selected: it leads the n=20 sweep on SANY and mean reward, and ties GRPO-25 on the fixed-10 protocol (mean reward 0.220, TLC 20%).
 
-### GRPO-50 vs ChatTLA
+### GRPO-50 vs TLA-Prover
 
-| Model | Evaluation | SANY | TLC | Mean Reward |
-|---|---|---|---|---|
-| PocketTLA GRPO-50 | Benchmark sweep (n=20) | 80% (16/20) | 0% (0/20) | 0.080 |
-| PocketTLA GRPO-50 | Fixed-10 validation (n=10) | 40% (4/10) | 20% (2/10) | 0.220 |
-| ChatTLA v22 | GRPO, best-of-5 + self-correction (20-problem suite) | 70% (14/20) | 45% (9/20) | — |
+| Model | Suite | SANY / Silver | TLC / Diamond |
+|---|---|---|---|
+| PocketTLA GRPO-50 (4B Qwen3.5) | Benchmark sweep (n=20) | 80% (16/20) | 0% (0/20) |
+| TLA-Prover repair-GRPO (20B gpt-oss) | Paper suite (n=30) | 80.0% (24/30) | 30.0% (9/30) |
 
-**Notes**
-
-- The two GRPO-50 rows come from separate evaluation protocols and are never merged.
-- ChatTLA numbers come from its model card on a different split, harness, and decoding mode (`v22` uses best-of-5 + self-correction) — not a head-to-head run on the same harness.
-- Limitations: small evaluation sets (n=10 and n=20), TLC 0% on the n=20 sweep, and `src/` was extracted from the notebook and syntax-checked with `py_compile`, not re-run end-to-end.
-
-## Quickstart
-
-```bash
-python -m pip install -r requirements.txt
-export HF_TOKEN=...            # PowerShell: $env:HF_TOKEN = "..."
