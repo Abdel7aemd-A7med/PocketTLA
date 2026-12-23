@@ -5,7 +5,7 @@ tier, arm and family distributions plus text-length statistics, then saves a
 composition chart.
 
 Usage:
-    python src/eda_chattla.py --input data/raw.jsonl --output-dir assets/figures
+    python src/eda_chattla.py --input data/raw.jsonl --output-dir outputs/figures
 """
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ def plot_composition(df: pd.DataFrame, out_path: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, help="ChatTLA JSONL file")
-    parser.add_argument("--output-dir", default="assets/figures")
+    parser.add_argument("--output-dir", default="outputs/figures")
     args = parser.parse_args()
 
     df = load_rows(args.input)

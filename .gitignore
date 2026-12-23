@@ -1,5 +1,6 @@
-# Local-only media: figures, screenshots, demo footage (kept for LinkedIn, never pushed)
+# Local-only media and helper scripts (kept locally, never pushed)
 assets/
+scripts/
 
 # Large data / model artifacts
 *.gguf

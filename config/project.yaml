@@ -14,7 +14,6 @@ paths:
   sft_output_dir: ${POCKETTLA_SFT_DIR:-outputs/sft}
   grpo_output_dir: ${POCKETTLA_GRPO_DIR:-outputs/grpo}
   merged_model_dir: ${POCKETTLA_MERGED_DIR:-outputs/merged}
-  figures_dir: assets/figures
   tla_tools_jar: ${TLA2TOOLS_JAR:-tools/tla2tools.jar}
 
 huggingface:
