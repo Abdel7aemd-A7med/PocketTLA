@@ -1,0 +1,31 @@
+# PocketTLA - Python dependencies
+#
+# Versions marked "verified" come from the project's own run logs
+# (Unsloth 2026.12.10, Transformers 5.18.0, Torch 2.11.0+cu130).
+# The notebook installed the remaining packages with `pip install -U`,
+# so no exact version was ever recorded for them - they are left
+# unpinned on purpose rather than inventing numbers.
+
+# --- core training stack ---
+torch==2.11.0
+transformers==5.18.0
+unsloth==2026.12.10
+trl
+peft
+accelerate
+datasets
+bitsandbytes
+huggingface_hub
+
+# --- data / analysis ---
+numpy
+pandas
+PyYAML
+matplotlib
+
+# --- notebook ---
+jupyter
+ipykernel
+
+# --- Kaggle-only helper (preinstalled on Kaggle; not installable elsewhere) ---
+# kaggle_secrets

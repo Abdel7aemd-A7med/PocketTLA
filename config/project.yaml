@@ -1,0 +1,80 @@
+# PocketTLA - centralized configuration
+#
+# Every script in src/ reads this file (or a file passed with --config) so the
+# same code runs on Kaggle, Colab or a local machine without hardcoded paths.
+# ${VAR:-default} entries are resolved from environment variables at load time.
+
+project:
+  name: PocketTLA
+  seed: 42
+
+paths:
+  data_dir: ${POCKETTLA_DATA_DIR:-data}
+  output_dir: ${POCKETTLA_OUTPUT_DIR:-outputs}
+  sft_output_dir: ${POCKETTLA_SFT_DIR:-outputs/sft}
+  grpo_output_dir: ${POCKETTLA_GRPO_DIR:-outputs/grpo}
+  merged_model_dir: ${POCKETTLA_MERGED_DIR:-outputs/merged}
+  figures_dir: assets/figures
+  tla_tools_jar: ${TLA2TOOLS_JAR:-tools/tla2tools.jar}
+
+huggingface:
+  token_env: HF_TOKEN
+  sft_dataset_repo: abdelhamed20/tla-w4-diamond-gold-qwen35
+  sft_adapter_repo: abdelhamed20/qwen35-4b-tla-sft
+  grpo_adapter_repo: abdelhamed20/qwen35-4b-tla-grpo
+
+model:
+  # text-only variant of Qwen3.5-4B (no vision encoder)
+  base: principled-intelligence/Qwen3.5-4B-text-only
+  # tokenizer used when re-rendering Harmony conversations as Qwen ChatML
+  tokenizer: Qwen/Qwen3.5-4B
+  max_seq_length: 2048
+
+sft:
+  val_ratio: 0.05
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.0
+  lora_targets: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  epochs: 2
+  per_device_batch: 2
+  grad_accum: 4
+  learning_rate: 2.0e-4
+  lr_scheduler: cosine
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  optimizer: adamw_8bit
+  logging_steps: 50
+  eval_steps: 50
+  save_steps: 100
+  save_total_limit: 2
+  best_metric: eval_loss
+
+grpo:
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.0
+  num_generations: 4
+  beta: 0.02
+  temperature: 0.7
+  learning_rate: 5.0e-6
+  warmup_steps: 15
+  max_prompt_tokens: 1024
+  max_completion_tokens: 2048
+  quant: 4bit-nf4
+  eval_save_steps: 25
+
+verifier:
+  # SANY/TLC grading of generated TLA+ specifications
+  sany_timeout_sec: 20
+  tlc_timeout_sec: 35
+  tlc_heap: -Xmx1g
+  tlc_workers: "2"
+  reward_workers: 4
+  max_mutations_per_spec: 3
+  require_closed_fences: true
+  # cumulative reward for a Bronze input
+  weights:
+    bronze_to_silver: 0.1
+    silver_to_gold: 0.3
+    gold_to_diamond: 0.6

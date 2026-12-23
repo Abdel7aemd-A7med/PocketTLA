@@ -1,0 +1,18 @@
+table,item,evaluation,step,train_loss,val_loss,sany_silver,tlc_diamond,mean_reward,mean_tokens
+sft_training_progress,PocketTLA SFT,,50,0.5627,0.5993,,,,
+sft_training_progress,PocketTLA SFT,,100,0.4823,0.5729,,,,
+sft_training_progress,PocketTLA SFT,,150,0.3915,0.5868,,,,
+sft_training_progress,PocketTLA SFT,,200,0.2348,0.594,,,,
+sft_comparison,PocketTLA SFT-100,Benchmark (n=20),,,,55% (11/20),0% (0/20),,
+sft_comparison,TLA-Prover SFT,30-problem suite (n=30),,,,66.7%,13.3% (4/30),,
+grpo_benchmark_sweep,GRPO-25,,,,,60% (12/20),0% (0/20),0.065,411.4
+grpo_benchmark_sweep,GRPO-50,,,,,80% (16/20),0% (0/20),0.08,417.0
+grpo_benchmark_sweep,GRPO-75,,,,,75% (15/20),0% (0/20),0.075,511.6
+grpo_benchmark_sweep,GRPO-100,,,,,70% (14/20),0% (0/20),0.07,505.3
+grpo_fixed10_validation,GRPO-25,Fixed-10 Validation (n=10),,,,40% (4/10),20% (2/10),0.22,
+grpo_fixed10_validation,GRPO-50,Fixed-10 Validation (n=10),,,,40% (4/10),20% (2/10),0.22,
+grpo_fixed10_validation,GRPO-75,Fixed-10 Validation (n=10),,,,80% (8/10),10% (1/10),0.17,
+grpo_fixed10_validation,GRPO-100,Fixed-10 Validation (n=10),,,,60% (6/10),0% (0/10),0.06,
+grpo_comparison,PocketTLA GRPO-50,Benchmark sweep (n=20),,,,80% (16/20),0% (0/20),0.08,
+grpo_comparison,PocketTLA GRPO-50,Fixed-10 validation (n=10),,,,40% (4/10),20% (2/10),0.22,
+grpo_comparison,TLA-Prover final,30-problem suite (n=30),,,,80%,30% (9/30),,

@@ -1,0 +1,36 @@
+# Local-only media: figures, screenshots, demo footage (kept for LinkedIn, never pushed)
+assets/
+
+# Large data / model artifacts
+*.gguf
+*.jsonl
+*.parquet
+*.zip
+*.bin
+tla2tools.jar
+outputs/
+checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+
+# Report / deck sub-project (self-contained, kept locally)
+deliverables/
+
+# Root duplicates kept locally (canonical copies live elsewhere)
+_nb_dump.txt
+benchmark test for all grpo checkpoints.JPG
+sft training logs.JPG
+test of our sft version on benchmark data.JPG
+val loss between check points 25 - 50.JPG
+val loss of 100 checkpoints grpo.JPG
+val loss of 75 checkpoints grpo.JPG
