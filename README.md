@@ -12,7 +12,7 @@ Text-only Qwen3.5-4B post-trained for TLA+ specification generation.
 
 The reward is deterministic — SANY parses the specification, TLC model-checks it, and a mutation check gates the Diamond tier — so no learned reward model is needed. Training ran on a single Tesla T4 (Kaggle); inference runs locally on CPU through `llama-server` serving a Q4_K_M GGUF build.
 
-**Lineage & credit.** PocketTLA builds on the [ChatTLA project by EricSpencer00](https://huggingface.co/EricSpencer00/chattla-20b): its TLA+ conversations serialized in OpenAI Harmony format, its tiered SANY/TLC grading (Gold and Diamond), and its 20-case benchmark framing. The training, reward, and evaluation code in this repository is an independent implementation of that tiered-verification idea; no ChatTLA model weights are used. Benchmark comparisons below reference published **TLA-Prover** results (`20B gpt-oss`, 30-problem suite).
+**Lineage & credit.** PocketTLA builds on the [ChatTLA project by EricSpencer00](https://huggingface.co/EricSpencer00/chattla-20b): its TLA+ conversations serialized in OpenAI Harmony format, its tiered SANY/TLC grading (Gold and Diamond), and its 20-case benchmark framing. The training, reward, and evaluation code in this repository is an independent implementation of that tiered-verification idea; no ChatTLA model weights are used. Benchmark comparisons below reference published **ChatTLA** results (`20B gpt-oss`, 30-problem suite).
 
 ## Models
 
@@ -43,12 +43,12 @@ All released PocketTLA models and checkpoints are hosted on Hugging Face:
 
 Training stopped at 216/284 (Epoch 1.51/2) on a Tesla T4; `checkpoint-100` had the lowest validation loss and was merged for GRPO.
 
-### SFT vs TLA-Prover
+### SFT vs ChatTLA
 
 | Model | Suite | SANY / Silver | TLC / Diamond |
 |---|---|---|---|
 | PocketTLA SFT-100 (4B Qwen3.5) | Local benchmark (n=20) | 55% (11/20) | 0% (0/20) |
-| TLA-Prover SFT-only (20B gpt-oss) | Paper suite (n=30) | 66.7% (20/30) | 13.3% (4/30) |
+| ChatTLA SFT-only (20B gpt-oss) | Paper suite (n=30) | 66.7% (20/30) | 13.3% (4/30) |
 
 PocketTLA emitted valid TLA+ modules in 90% (18/20) of cases, with 70% (14/20) passing syntax-only parsing and 55% (11/20) passing full SANY (parse + semantic) verification.
 
@@ -68,9 +68,9 @@ Evaluated on the local 20-case benchmark suite (`n=20`, deterministic greedy dec
 
 **GRPO-75** was selected (available in [abdelhamed20/PocketTLA](https://huggingface.co/abdelhamed20/PocketTLA)): it achieves the highest full SANY pass rate (**75%**, +20 points over SFT), the highest syntax-only parse rate (**90%**), the highest strict pass rate (**65%**), **100%** valid TLA+ module extraction, and **0** truncated outputs, while reducing average generation length from 539.4 to 442.7 tokens.
 
-### GRPO-75 vs TLA-Prover
+### GRPO-75 vs ChatTLA
 
 | Model | Suite | SANY / Silver | TLC / Diamond |
 |---|---|---|---|
 | PocketTLA GRPO-75 (4B Qwen3.5) | Local benchmark (n=20) | 75% (15/20) | 0% (0/20) |
-| TLA-Prover repair-GRPO (20B gpt-oss) | Paper suite (n=30) | 80.0% (24/30) | 30.0% (9/30) |
+| ChatTLA repair-GRPO (20B gpt-oss) | Paper suite (n=30) | 80.0% (24/30) | 30.0% (9/30) |
