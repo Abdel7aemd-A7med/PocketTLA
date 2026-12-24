@@ -21,6 +21,17 @@ All released PocketTLA models and checkpoints are hosted on Hugging Face:
 - **Model Repository:** [abdelhamed20/PocketTLA](https://huggingface.co/abdelhamed20/PocketTLA)
 - **Base Model:** `principled-intelligence/Qwen3.5-4B-text-only`
 
+## Build the GGUF
+
+The published artifacts are LoRA adapters. `src/build_gguf.py` merges SFT `checkpoint-100` and GRPO `checkpoint-75` into the base model, then converts and quantizes to Q4_K_M:
+
+```bash
+git clone --depth 1 https://github.com/ggml-org/llama.cpp
+pip install torch safetensors huggingface_hub transformers ./llama.cpp/gguf-py
+python src/build_gguf.py --llama-cpp llama.cpp
+llama-server -m build/pockettla-grpo75-Q4_K_M.gguf -c 65536 --jinja
+```
+
 ## Repository Structure
 
 | Path | Contents |
