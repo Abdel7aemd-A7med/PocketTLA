@@ -4,7 +4,7 @@ Verifiable TLA+ specification generation with `principled-intelligence/Qwen3.5-4
 
 ## Overview
 
-Text-only Qwen3.5-4B (2,048-token training sequence) post-trained for TLA+ specification generation.
+Text-only Qwen3.5-4B post-trained for TLA+ specification generation.
 
 `Harmony -> ChatML` -> `LoRA SFT` -> `Merge` -> `GRPO with SANY/TLC reward` -> `Evaluation`
 
@@ -41,34 +41,27 @@ Training stopped at 216/284 (Epoch 1.51/2) on a Tesla T4; `checkpoint-100` had t
 | PocketTLA SFT-100 (4B Qwen3.5) | Local benchmark (n=20) | 55% (11/20) | 0% (0/20) |
 | TLA-Prover SFT-only (20B gpt-oss) | Paper suite (n=30) | 66.7% (20/30) | 13.3% (4/30) |
 
-PocketTLA also emitted TLA+ and CFG blocks in 90% (18/20) of cases.
+PocketTLA emitted valid TLA+ modules in 90% (18/20) of cases, with 70% (14/20) passing syntax-only parsing and 55% (11/20) passing full SANY (parse + semantic) verification.
 
 ### GRPO Checkpoint Sweep
 
-**Benchmark Suite (n=20)**
+Evaluated on the local 20-case benchmark suite (`n=20`, deterministic greedy decoding, `max_new_tokens=1536`, `fp16` on Tesla T4).
 
-| Checkpoint | SANY | TLC | Mean Reward | Mean Tokens |
-|---|---|---|---|---|
-| GRPO-25 | 60% (12/20) | 0% (0/20) | 0.065 | 411.4 |
-| **GRPO-50** | **80% (16/20)** | 0% (0/20) | **0.080** | 417.0 |
-| GRPO-75 | 75% (15/20) | 0% (0/20) | 0.075 | 511.6 |
-| GRPO-100 | 70% (14/20) | 0% (0/20) | 0.070 | 505.3 |
+| Checkpoint | Valid Module | Syntax (Parse) | Full SANY (Parse + Sem) | Strict Pass | Non-Trivial Invariants | Truncated | Mean Tokens |
+|---|---|---|---|---|---|---|---|
+| SFT-100 (Baseline) | 90% (18/20) | 70% (14/20) | 55% (11/20) | 55% (11/20) | 36/41 | 2 | 539.4 |
+| GRPO-25 | 90% (18/20) | 75% (15/20) | 65% (13/20) | 60% (12/20) | 36/41 | 2 | 528.0 |
+| GRPO-50 | 95% (19/20) | 80% (16/20) | 60% (12/20) | 55% (11/20) | 37/41 | 1 | 482.3 |
+| **GRPO-75** | **100% (20/20)** | **90% (18/20)** | **75% (15/20)** | **65% (13/20)** | 39/41 | **0** | 442.7 |
+| GRPO-100 | 100% (20/20) | 85% (17/20) | 65% (13/20) | 60% (12/20) | **40/41** | 0 | **439.8** |
 
-**Fixed-10 Validation (n=10)**
+*All checkpoints produced 0 trivial invariant stubs (`TRUE`/`FALSE`) and 0 `<think>`-tag leaks.*
 
-| Checkpoint | SANY | TLC | Mean Reward |
-|---|---|---|---|
-| GRPO-25 | 40% (4/10) | 20% (2/10) | 0.220 |
-| **GRPO-50** | 40% (4/10) | 20% (2/10) | 0.220 |
-| GRPO-75 | 80% (8/10) | 10% (1/10) | 0.170 |
-| GRPO-100 | 60% (6/10) | 0% (0/10) | 0.060 |
+**GRPO-75** was selected: it achieves the highest full SANY pass rate (**75%**, +20 points over SFT), the highest syntax-only parse rate (**90%**), the highest strict pass rate (**65%**), **100%** valid TLA+ module extraction, and **0** truncated outputs, while reducing average generation length from 539.4 to 442.7 tokens.
 
-GRPO-50 was selected: it leads the n=20 sweep on SANY and mean reward, and ties GRPO-25 on the fixed-10 protocol (mean reward 0.220, TLC 20%).
-
-### GRPO-50 vs TLA-Prover
+### GRPO-75 vs TLA-Prover
 
 | Model | Suite | SANY / Silver | TLC / Diamond |
 |---|---|---|---|
-| PocketTLA GRPO-50 (4B Qwen3.5) | Benchmark sweep (n=20) | 80% (16/20) | 0% (0/20) |
+| PocketTLA GRPO-75 (4B Qwen3.5) | Local benchmark (n=20) | 75% (15/20) | 0% (0/20) |
 | TLA-Prover repair-GRPO (20B gpt-oss) | Paper suite (n=30) | 80.0% (24/30) | 30.0% (9/30) |
-
